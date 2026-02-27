@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DevDNA — Terminal Demo</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap');
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            background: #0d1117;
+            color: #c9d1d9;
+            font-family: 'JetBrains Mono', 'Cascadia Code', 'Consolas', monospace;
+            font-size: 13px;
+            line-height: 1.5;
+            overflow: hidden;
+            height: 100vh;
+        }
+
+        /* Terminal window chrome */
+        .terminal-window {
+            background: #161b22;
+            border-radius: 10px;
+            margin: 16px;
+            height: calc(100vh - 32px);
+            display: flex;
+            flex-direction: column;
+            border: 1px solid #30363d;
+            box-shadow: 0 16px 70px rgba(0,0,0,0.5);
+        }
+
+        .terminal-titlebar {
+            background: #1c2128;
+            border-radius: 10px 10px 0 0;
+            padding: 10px 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-bottom: 1px solid #30363d;
+        }
+
+        .dot { width: 12px; height: 12px; border-radius: 50%; }
+        .dot-red { background: #ff5f57; }
+        .dot-yellow { background: #febc2e; }
+        .dot-green { background: #28c840; }
+
+        .terminal-title {
+            color: #8b949e;
+            font-size: 12px;
+            margin-left: 12px;
+            flex: 1;
+            text-align: center;
+        }
+
+        .terminal-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px 20px;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        /* Scrollbar */
+        .terminal-body::-webkit-scrollbar { width: 8px; }
+        .terminal-body::-webkit-scrollbar-track { background: #161b22; }
+        .terminal-body::-webkit-scrollbar-thumb { background: #30363d; border-radius: 4px; }
+        .terminal-body::-webkit-scrollbar-thumb:hover { background: #484f58; }
+
+        /* ANSI color classes */
+        .ansi-bold { font-weight: 700; }
+        .ansi-dim { opacity: 0.6; }
+        .ansi-cyan { color: #56d4dd; }
+        .ansi-yellow { color: #e3b341; }
+        .ansi-green { color: #3fb950; }
+        .ansi-magenta { color: #bc8cff; }
+        .ansi-red { color: #f85149; }
+        .ansi-white { color: #f0f6fc; }
+
+        /* Prompt line */
+        .prompt { color: #3fb950; }
+        .prompt-path { color: #58a6ff; }
+
+        /* Cursor blink */
+        .cursor {
+            display: inline-block;
+            width: 8px;
+            height: 16px;
+            background: #58a6ff;
+            animation: blink 1s step-end infinite;
+            vertical-align: text-bottom;
+        }
+        @keyframes blink {
+            50% { opacity: 0; }
+        }
+
+        /* Line appear animation */
+        .line {
+            opacity: 0;
+            animation: fadeIn 0.08s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(2px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Status bar */
+        .status-bar {
+            background: #1c2128;
+            border-radius: 0 0 10px 10px;
+            padding: 4px 16px;
+            display: flex;
+            justify-content: space-between;
+            border-top: 1px solid #30363d;
+            font-size: 11px;
+            color: #8b949e;
+        }
+    </style>
+</head>
+<body>
+    <div class="terminal-window">
+        <div class="terminal-titlebar">
+            <div class="dot dot-red"></div>
+            <div class="dot dot-yellow"></div>
+            <div class="dot dot-green"></div>
+            <span class="terminal-title">PowerShell — E:\DevDNA — python demo.py</span>
+        </div>
+        <div class="terminal-body" id="terminal"></div>
+        <div class="status-bar">
+            <span>🧬 DevDNA — Agents League 2026</span>
+            <span id="status-text">Starting demo...</span>
+        </div>
+    </div>
+
+    <script>
+    // Raw demo output with ANSI codes
+    const RAW_OUTPUT = `\x1b[96m\x1b[1m
+╔══════════════════════════════════════════════════════════════╗
+║                                                              ║
+║   🧬  D E V D N A  —  GitHub Developer Personality AI       ║
+║                                                              ║
+║   Decode any developer's unique coding fingerprint          ║
+║   Archetypes · Horoscopes · Compatibility · Dev Cards       ║
+║                                                              ║
+╚══════════════════════════════════════════════════════════════╝
+\x1b[0m
+  \x1b[2m📡 Mode: Live Demo (real GitHub data)\x1b[0m
+  \x1b[2m🔌 MCP Server: DevDNA → GitHub Copilot in VS Code\x1b[0m
+  \x1b[2m🏆 Built for Agents League 2026 — Creative Apps Track\x1b[0m
+
+\x1b[96m\x1b[1m────────────────────────────────────────────────────────────────
+  🔬  TOOL 1 of 4 — analyze_developer('leestott')
+────────────────────────────────────────────────────────────────\x1b[0m
+
+\x1b[2m> Fetching GitHub data for @leestott... ✓\x1b[0m
+\x1b[92m✓ Fetched 88 repos, 342 stars, 8 languages\x1b[0m
+
+\x1b[2m> Generating Developer DNA... ✓\x1b[0m
+
+🧬 DEVELOPER DNA: @leestott — The Digital Craftsperson
+
+⚡ ARCHETYPE: 🌟 Open Source Legend
+High-impact creator whose work is widely recognized and adopted by the community.
+
+💪 CORE STRENGTHS:
+• Jupyter Notebook mastery — 34.2% of their codebase
+• 88 original repos showing consistent creative output
+• 342 stars earned from the community
+
+🧠 THINKING STYLE:
+Builds systematically and ships with purpose. Peak productivity hits at the afternoon on Tuesday.
+
+🚀 IMPACT SO FAR:
+342 stars and 1,300 followers after 13.4 years on GitHub.
+
+🎯 SIGNATURE MOVE:
+Consistently building in Jupyter Notebook with a bias toward action over perfection.
+
+\x1b[95m\x1b[1m────────────────────────────────────────────────────────────────
+  🃏  TOOL 2 of 4 — get_dev_card('leestott')
+────────────────────────────────────────────────────────────────\x1b[0m
+
+\x1b[2m> Building Developer Card... ✓\x1b[0m
+
+╔══════════════════════════════════════════════════════╗
+║               🧬  DevDNA DEVELOPER CARD               ║
+╠══════════════════════════════════════════════════════╣
+║  👤  Lee Stott                                        ║
+║  🔗  github.com/leestott                              ║
+║  💬  Principal Cloud Advocate @ Microsoft / GitHub... ║
+╠══════════════════════════════════════════════════════╣
+║  ⚡  🌟 Open Source Legend                             ║
+╠══════════════════════════════════════════════════════╣
+║  📅  13.4 yrs on GitHub    ⭐ 342 stars                ║
+║  📦  88 original repos   👥 1,300 followers            ║
+║  🕐  Peak: Tuesday, the afternoon                     ║
+╠══════════════════════════════════════════════════════╣
+║  💻  Jupyter Notebook 34.2%  |  Python 24.8%  |  C# 14.1%  ║
+╚══════════════════════════════════════════════════════╝
+
+\x1b[93m\x1b[1m────────────────────────────────────────────────────────────────
+  🔮  TOOL 3 of 4 — tech_horoscope('leestott')
+────────────────────────────────────────────────────────────────\x1b[0m
+
+\x1b[2m> Consulting the Tech Oracle... ✓\x1b[0m
+
+🔮 TECH HOROSCOPE FOR @leestott — 2026
+
+✨ YOUR COSMIC TECH ALIGNMENT:
+The stars have read your 88 repositories and speak clearly: a major project is on the horizon. Your 13.4-year journey has been preparation for your most impactful year yet.
+
+⚠️ BEWARE:
+Your afternoon coding sessions may lead to legendary commits but mysterious bugs that only appear in daylight.
+
+🌱 YOUR NEXT EVOLUTION:
+The cosmos points toward Rust — your current stack has prepared you perfectly for this leap.
+
+💫 LUCKY FRAMEWORK:
+Based on your trajectory, FastAPI or MCP SDK will bring you unexpected joy this year.
+
+🏆 PROPHECY:
+Before 2026 ends, you will ship something that earns more stars than your current total of 342. The community is waiting.
+
+\x1b[92m\x1b[1m────────────────────────────────────────────────────────────────
+  ⚔️   TOOL 4 of 4 — compare_developers('leestott', 'aycabas')
+────────────────────────────────────────────────────────────────\x1b[0m
+
+\x1b[2m> Fetching GitHub data for @aycabas (Agents League organizer!)... ✓\x1b[0m
+\x1b[92m✓ Fetched @aycabas — 42 repos, 156 stars\x1b[0m
+
+\x1b[2m> Calculating compatibility... ✓\x1b[0m
+
+⚔️ DEVELOPER COMPATIBILITY REPORT
+@leestott (🌟 Open Source Legend) vs @aycabas (🤖 AI Whisperer)
+
+🤝 COMPATIBILITY SCORE: 96%
+A powerful alliance — shared DNA, shared vision.
+
+🔗 WHAT THEY SHARE:
+• Common languages: HTML, Python, CSS, PowerShell, TypeScript, C#, JavaScript
+• Both committed to open source with 130 combined repos
+
+⚡ WHERE THEY CLASH:
+• @leestott peaks at the afternoon — @aycabas at late morning
+• Different scale: 342 vs 156 stars earned
+
+🚀 DREAM PROJECT TOGETHER:
+An open-source tool combining their expertise in AI, Cloud & Microsoft 365.
+
+🎯 COLLABORATION VERDICT:
+Ship it. This collab has the makings of a legendary repo.
+
+\x1b[96m\x1b[1m════════════════════════════════════════════════════════════════
+  🧬  DevDNA — Built for Agents League 2026 (Creative Apps)
+  🔌  Works as an MCP server inside GitHub Copilot in VS Code
+  🤖  AI narratives powered by GitHub Models (gpt-4o-mini)
+  🐙  github.com/microsoft/agentsleague
+════════════════════════════════════════════════════════════════\x1b[0m
+`;
+
+    // ANSI code to HTML converter
+    function ansiToHtml(text) {
+        const ansiMap = {
+            '0': '</span>',   // reset
+            '1': '<span class="ansi-bold">',
+            '2': '<span class="ansi-dim">',
+            '91': '<span class="ansi-red">',
+            '92': '<span class="ansi-green">',
+            '93': '<span class="ansi-yellow">',
+            '95': '<span class="ansi-magenta">',
+            '96': '<span class="ansi-cyan">',
+        };
+
+        let html = text
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;');
+
+        // Replace ANSI codes with spans
+        html = html.replace(/\x1b\[([0-9;]+)m/g, (match, codes) => {
+            const parts = codes.split(';');
+            let result = '';
+            for (const code of parts) {
+                if (ansiMap[code]) {
+                    result += ansiMap[code];
+                }
+            }
+            return result || '';
+        });
+
+        return html;
+    }
+
+    // State
+    const terminal = document.getElementById('terminal');
+    const statusText = document.getElementById('status-text');
+    const lines = RAW_OUTPUT.split('\n');
+    let currentLine = 0;
+
+    // Initial prompt
+    function addPrompt() {
+        const prompt = document.createElement('div');
+        prompt.innerHTML = '<span class="prompt">(.venv)</span> <span class="prompt-path">E:\\DevDNA</span><span class="ansi-white">&gt;</span> <span class="ansi-green">python demo.py</span>';
+        terminal.appendChild(prompt);
+    }
+
+    function addLine(htmlContent) {
+        const line = document.createElement('div');
+        line.className = 'line';
+        line.innerHTML = htmlContent;
+        terminal.appendChild(line);
+        terminal.scrollTop = terminal.scrollHeight;
+    }
+
+    // Timing map — certain lines get extra delay
+    function getDelay(lineContent, index) {
+        const stripped = lineContent.replace(/\x1b\[[0-9;]*m/g, '').trim();
+        
+        // Section headers — dramatic pause
+        if (stripped.includes('TOOL') && stripped.includes('of 4')) return 600;
+        // Separator lines
+        if (/^[─═]{10,}/.test(stripped)) return 100;
+        // Loading messages
+        if (stripped.startsWith('>') && stripped.includes('...')) return 400;
+        // Status confirmations
+        if (stripped.startsWith('✓')) return 300;
+        // Banner lines
+        if (stripped.includes('╔') || stripped.includes('╚') || stripped.includes('╗') || stripped.includes('╝')) return 120;
+        // Content within box
+        if (stripped.startsWith('║')) return 80;
+        // Empty lines
+        if (stripped === '') return 60;
+        // Emoji headers
+        if (/^[🧬⚡💪🧠🚀🎯🔮✨⚠️🌱💫🏆⚔️🤝🔗📡🔌🃏]/.test(stripped)) return 200;
+        // Bullet points
+        if (stripped.startsWith('•')) return 150;
+        // Regular text
+        return 100;
+    }
+
+    // Run the animation
+    async function runDemo() {
+        addPrompt();
+        await sleep(800);
+
+        const toolNames = [
+            'Analyzing developer DNA...',
+            'Generating Developer Card...',
+            'Consulting the Tech Oracle...',
+            'Comparing developers...',
+            'Demo complete!'
+        ];
+        let toolIndex = 0;
+
+        for (let i = 0; i < lines.length; i++) {
+            const line = lines[i];
+            const html = ansiToHtml(line);
+            const delay = getDelay(line, i);
+
+            addLine(html);
+
+            // Update status bar
+            const stripped = line.replace(/\x1b\[[0-9;]*m/g, '').trim();
+            if (stripped.includes('TOOL') && stripped.includes('of 4') && toolIndex < toolNames.length) {
+                statusText.textContent = toolNames[toolIndex];
+                toolIndex++;
+            }
+
+            await sleep(delay);
+        }
+
+        // Final prompt with cursor
+        await sleep(400);
+        statusText.textContent = '✅ Demo complete — all 4 tools executed';
+        const finalPrompt = document.createElement('div');
+        finalPrompt.innerHTML = '<span class="prompt">(.venv)</span> <span class="prompt-path">E:\\DevDNA</span><span class="ansi-white">&gt;</span> <span class="cursor"></span>';
+        terminal.appendChild(finalPrompt);
+        terminal.scrollTop = terminal.scrollHeight;
+    }
+
+    function sleep(ms) {
+        return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
+    // Start after short delay
+    setTimeout(runDemo, 500);
+    </script>
+</body>
+</html>
